@@ -40,11 +40,31 @@ class Bonus(BaseModel):
     level_2: int = Field(gt=0)  # сумма за публикацию уровня У2, руб.
     person_cap: int = Field(gt=0)  # предел на одного сотрудника, руб.
     fund: int = Field(gt=0)  # фонд премирования кафедры, руб.
+    min_payment: int = Field(gt=0)  # минимальная выплата сотруднику, руб.
 
     @model_validator(mode="after")
     def check_amounts(self) -> "Bonus":
         if self.level_1 < self.level_2:
             raise ValueError("сумма за У1 меньше суммы за У2")
+        return self
+
+
+class Matching(BaseModel):
+    """Правила сопоставления по названию (сходство в процентах)."""
+
+    model_config = ConfigDict(strict=True)
+    auto_accept: int = Field(ge=0, le=100)  # принимается автоматически
+    manual_review: int = Field(ge=0, le=100)  # направляется на проверку
+    author_accept: int = Field(ge=0, le=100)  # автор — сотрудник
+    author_review: int = Field(ge=0, le=100)  # автор — на проверку
+    abbreviations: dict[str, str] = {}  # сокращение -> полное слово
+
+    @model_validator(mode="after")
+    def check_thresholds(self) -> "Matching":
+        if self.manual_review > self.auto_accept:
+            raise ValueError("порог проверки выше порога принятия")
+        if self.author_review > self.author_accept:
+            raise ValueError("порог проверки автора выше порога принятия")
         return self
 
 
@@ -69,3 +89,8 @@ def load_quality(path: Path) -> Quality:
 def load_bonus(path: Path) -> Bonus:
     """Читает условия премирования."""
     return Bonus.model_validate(read_section(path, "bonus"))
+
+
+def load_matching(path: Path) -> Matching:
+    """Читает правила сопоставления по названию."""
+    return Matching.model_validate(read_section(path, "matching"))
