@@ -26,6 +26,7 @@ BONUS = Bonus(
     level_2=30000,
     person_cap=100000,
     fund=600000,
+    min_payment=20000,
 )
 
 VALID_ORCID = "0000000218250097"
