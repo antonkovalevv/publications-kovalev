@@ -12,3 +12,4 @@ wheels/
 # Файлы с паролями и ключами доступа
 .env
 .hypothesis/
+data/output/*.parquet
