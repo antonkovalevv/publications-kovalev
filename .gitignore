@@ -13,3 +13,4 @@ wheels/
 .env
 .hypothesis/
 data/output/*.parquet
+data/output/*.db
